@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flood screening prototype</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#1c2430;display:grid;grid-template-columns:420px 1fr;height:100vh}
+aside{overflow:auto;padding:14px;border-right:1px solid #ddd}#map{height:100vh;background:#f7f7f4}
+h1{font-size:17px;margin:0 0 6px}h2{font-size:14px;margin:18px 0 6px}
+.warn{background:#fff5d6;border:1px solid #e3c565;padding:8px;border-radius:6px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:3px 4px;border-bottom:1px solid #eee}
+tr.pick{cursor:pointer}tr.pick:hover{background:#eef4ff}
+select,input,button,textarea{font:inherit;width:100%;box-sizing:border-box;margin:3px 0;padding:5px}
+.muted{color:#667;font-size:12px}
+@media(max-width:800px){body{display:block;height:auto}#map{height:60vh}}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0}.row button{flex:1;font-weight:600;border:2px solid #5b2d8e;color:#5b2d8e;background:#fff;border-radius:6px;cursor:pointer}
+.row button[aria-pressed=true]{background:#5b2d8e;color:#fff}input[type=checkbox]{width:auto}summary{font-weight:600;cursor:pointer;padding:7px 0;border-top:1px solid #eee}
+.leaflet-popup-content form{width:220px}
+</style></head><body>
+<aside>
+<h1>Industrial flood screening: Gurugram</h1>
+<div class="muted">Screening prototype, not validated. Does not predict or observe flooding.</div>
+<select id="area" aria-label="Study area"></select>
+<div class="row"><button type="button" id="addSite">+ Add site</button><button type="button" id="addObs">+ Log observation</button></div>
+<div id="msg" role="status"></div>
+<div class="row"><label><input type="checkbox" id="industrialOnly" checked> Industrial only</label><label><input type="checkbox" id="showSegments" checked> Sectors</label><label><input type="checkbox" id="showPonds"> Low spots</label><label><input type="checkbox" id="showSewers"> Sewers</label></div>
+<div id="viewNote" class="muted" role="status"></div>
+<div id="detail"></div>
+<details open><summary>Sectors</summary><div id="segmentSummary"></div></details>
+<details open><summary>Top buildings by terrain index</summary><table id="facilities"></table></details>
+<details><summary>Rainfall forecast</summary><div id="forecast"></div></details>
+<details><summary>Your sites</summary><div id="sites"></div></details>
+<details><summary>Observations log</summary><div id="incidents"></div></details>
+<details><summary>Radar check (experimental)</summary><div class="muted">Inconclusive. Misses water between buildings; compare with the dry control.</div><select id="pass" aria-label="Radar pass"></select><div id="radar"></div></details>
+<details><summary>Rain history</summary><div id="history"></div></details>
+<details><summary>About this data</summary><div id="coverage" class="muted"></div><p class="muted">Not engineering-certified. Data: Copernicus DEM GLO-30; © OpenStreetMap contributors (ODbL); Open-Meteo (CC BY 4.0).</p></details>
+<div hidden id="formStore">
+<form id="siteForm"><input name="name" placeholder="Site name" required maxlength="120"><button>Save site</button></form>
+<form id="incForm">
+<input name="observed_at" type="datetime-local" required aria-label="Observed at">
+<select name="kind" aria-label="What was seen"><option>waterlogging</option><option>drain overflow</option><option>premises flooding</option><option>access blocked</option><option>no water observed</option></select>
+<input name="depth_cm" type="number" min="0" max="1000" placeholder="Depth in cm (optional)">
+<input name="source" placeholder="Who observed it / evidence" required maxlength="200">
+<textarea name="note" placeholder="Note" maxlength="2000"></textarea>
+<button>Save observation</button></form>
+</div>
+</aside><div id="map"></div>
+<script src="vendor/leaflet.js"></script><script src="app.js"></script>
+</body></html>
